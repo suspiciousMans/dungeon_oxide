@@ -29,25 +29,24 @@ fn main() {
         let stem = entry.file_stem().unwrap().to_str().unwrap().to_string();
         let rs_path = out_dir.join(format!("{stem}.rs"));
 
-        // The `oxidized` binary: an explicit OXIDIZED env var wins, else
-        // look next to the workspace then on PATH.
-        let exe = std::env::var("OXIDIZED").unwrap_or_else(|_| "oxidized".into());
-
         println!("cargo:rerun-if-changed={}", entry.display());
-        let out = Command::new(&exe)
-            .arg("build")
-            .arg(&entry)
-            .arg("-o")
-            .arg(&rs_path)
-            .output()
-            .unwrap_or_else(|e| panic!("failed to run `{exe}` on {}: {e}", entry.display()));
-
-        if !out.status.success() {
-            panic!(
-                "oxidized failed on {}:\n{}",
-                entry.display(),
-                String::from_utf8_lossy(&out.stderr)
-            );
+        // An explicit OXIDIZED=<path> still wins (e.g. to test a local compiler
+        // build); otherwise compile in-process with the `oxidized` library.
+        if let Ok(exe) = std::env::var("OXIDIZED") {
+            let out = Command::new(&exe)
+                .arg("build")
+                .arg(&entry)
+                .arg("-o")
+                .arg(&rs_path)
+                .output()
+                .unwrap_or_else(|e| panic!("failed to run `{exe}` on {}: {e}", entry.display()));
+            if !out.status.success() {
+                panic!("oxidized failed on {}:\n{}", entry.display(), String::from_utf8_lossy(&out.stderr));
+            }
+        } else {
+            let rust = oxidized::pipeline::compile_file(&entry)
+                .unwrap_or_else(|e| panic!("oxidized failed on {}:\n{e}", entry.display()));
+            std::fs::write(&rs_path, rust).unwrap_or_else(|e| panic!("writing {}: {e}", rs_path.display()));
         }
 
         let code = std::fs::read_to_string(&rs_path)

@@ -429,6 +429,7 @@ dependencies = [
  "glam",
  "glow",
  "log",
+ "oxidized",
  "rand",
  "rodio",
  "sdl2",
@@ -1308,6 +1309,11 @@ checksum = "36820e9051aca1014ddc75770aab4d68bc1e9e632f0f5627c4086bc216fb583b"
 dependencies = [
  "ttf-parser",
 ]
+
+[[package]]
+name = "oxidized"
+version = "0.1.0"
+source = "git+https://github.com/suspiciousMans/oxidized.git#0e31e31f15d10fd7f4b8b7a063067fb5540e3cfb"
 
 [[package]]
 name = "parking_lot"
