@@ -19,3 +19,5 @@ rodio = { version = "0.19", default-features = false, features = ["symphonia-all
 
 [build-dependencies]
 winres = "0.1"
+# The compiler as a library, so a plain `cargo build` needs no `oxidized` binary on PATH.
+oxidized = { git = "https://github.com/suspiciousMans/oxidized.git" }
